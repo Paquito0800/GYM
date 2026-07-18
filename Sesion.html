@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacos Gym - Login Administrativo</title>
+    <link rel="stylesheet" href="Estilos2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="login-body">
+
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo">PACOS <span>GYM</span></div>
+            <h2>Acceso Administrativo</h2>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="usuario" placeholder="Usuario" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="btn-login">Entrar al Sistema</button>
+            </form>
+            
+            <button class="back-link" onclick="window.location.href='Inicio.html';">Regresar</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+
+            const usuario = document.getElementById('usuario').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            try {
+             
+                const res = await fetch('api.php?accion=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario, password })
+                });
+
+                const data = await res.json();
+
+                if (data.status === "ok") {
+                    
+                    window.location.replace("Administracion.html");
+                } else {
+                    alert("Error: " + data.msg);
+                    document.getElementById('password').value = "";
+                }
+            } catch (error) {
+                console.error("Error en la conexión:", error);
+                
+            }
+        });
+    </script>
+</body>
+</html>

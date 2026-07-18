@@ -20,7 +20,7 @@
                     <a href="https://instagram.com/paco0800" target="_blank"><i class="fab fa-instagram"></i> @paco0800</a>
                 </div>
             </div>
-            <button onclick="window.location.href='administracion.html';" class="btn-admin">Acceso Admin</button>
+            <button onclick="window.location.href='Sesion.html';" class="btn-Sesion">Acceso Admin</button>
             
         </nav>
     </header>
@@ -58,7 +58,7 @@
         <div class="pricing-container">
             <div class="price-card">
                 <h3>Mensualidad</h3>
-                <div class="price">$250 <span>/ mes</span></div>
+                <div class="price">$350 <span>/ mes</span></div>
                 <ul class="features">
                     <li><i class="fas fa-check"></i> Acceso total al gym</li>
                     <li><i class="fas fa-check"></i> Todos los horarios</li>
@@ -70,7 +70,7 @@
             <div class="price-card featured">
                 <div class="badge">Más Popular</div>
                 <h3>Semestre</h3>
-                <div class="price">$1,400 <span>/ 6 meses</span></div>
+                <div class="price">$1,800 <span>/ 6 meses</span></div>
                 <ul class="features">
                     <li><i class="fas fa-check"></i> Acceso total ilimitado</li>
                     <li><i class="fas fa-check"></i> Ahorro especial</li>
@@ -96,5 +96,16 @@
         <p>&copy; 2026 Pacos Gym. Todos los derechos reservados.</p>
     </footer>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedNeon = localStorage.getItem('gym_color_neon') || '#ccff00';
+            const savedBg = localStorage.getItem('gym_color_bg') || '#0d0e11';
+            const savedCard = localStorage.getItem('gym_color_card') || '#1a1c22';
+
+            document.documentElement.style.setProperty('--neon', savedNeon);
+            document.documentElement.style.setProperty('--bg-dark', savedBg);
+            document.documentElement.style.setProperty('--bg-card', savedCard);
+        });
+    </script>
 </body>
 </html>

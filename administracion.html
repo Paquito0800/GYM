@@ -3,30 +3,415 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pacos Gym - Admin Login</title>
+    <title>Pacos Gym - Dashboard Oficial SQL</title>
     <link rel="stylesheet" href="Estilos2.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
-<body class="login-body">
+<body>
 
-    <div class="login-container">
-        <div class="login-box">
+    <div class="dashboard-container">
+        <aside class="sidebar">
             <div class="logo">PACOS <span>GYM</span></div>
-            <h2>Acceso Administrativo</h2>
-            <form action="admin.html">
-                <div class="input-group">
-                    <i class="fas fa-user"></i>
-                    <input type="text" placeholder="Usuario" required>
+            <nav>
+                <a href="#" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+                <a href="Inicio.html"><i class="fas fa-sign-out-alt"></i> Salir</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1>Panel de Control Administrativo (Conectado a MySQL)</h1>
+                <div class="user-info">Administrador <i class="fas fa-user-circle"></i></div>
+            </header>
+
+            <section class="admin-section theme-picker-section">
+                <h2><i class="fas fa-palette"></i> Personalización de Colores del Gym</h2>
+                <div class="picker-container">
+                    <div class="picker-item">
+                        <label for="color-accent">Color de Acento (Neón):</label>
+                        <input type="color" id="color-accent" value="#ccff00">
+                    </div>
+                    <div class="picker-item">
+                        <label for="color-bg">Fondo Principal:</label>
+                        <input type="color" id="color-bg" value="#0d0e11">
+                    </div>
+                    <div class="picker-item">
+                        <label for="color-card">Fondo de Tarjetas:</label>
+                        <input type="color" id="color-card" value="#1a1c22">
+                    </div>
                 </div>
-                <div class="input-group">
-                    <i class="fas fa-lock"></i>
-                    <input type="password" placeholder="Contraseña" required>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <h3>Entradas Hoy</h3>
+                    <p class="number" id="stat-entradas">0</p>
                 </div>
-                <button type="submit" class="btn-login">Entrar al Sistema</button>
-            </form>
-            <button class="back-link" onclick="window.location.href='Inicio.html';" >Regresar</button>
-        </div>
+                <div class="stat-card">
+                    <h3>Ingresos de Caja</h3>
+                    <p class="number" id="stat-ingresos">$0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Ventas Tienda</h3>
+                    <p class="number" id="stat-tienda">$0</p>
+                </div>
+            </section>
+
+            <section class="admin-section">
+                <h2><i class="fas fa-user-plus"></i> Registrar Nuevo Socio</h2>
+                <form id="form-socio" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end;">
+                    <div style="flex: 2; min-width: 200px;">
+                        <label style="display:block; margin-bottom:5px; color:var(--text-gray);">Nombre Completo del Socio:</label>
+                        <input type="text" id="reg-nombre" placeholder="Ej. Carlos Mendoza" required style="width:100%; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem;">
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label style="display:block; margin-bottom:5px; color:var(--text-gray);">Plan de Membresía:</label>
+                        <select id="reg-plan" style="width:100%; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem; cursor:pointer;">
+                            <option value="Mensual">Mensualidad ($350)</option>
+                            <option value="Semestral">Semestre ($1,800)</option>
+                            <option value="Anual">Anualidad ($3,200)</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label style="display:block; margin-bottom:5px; color:var(--text-gray);">Estado Inicial:</label>
+                        <select id="reg-pago" style="width:100%; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem; cursor:pointer;">
+                            <option value="Pagado">Pagado (Activo)</option>
+                            <option value="Deudor">Deudor (Pendiente)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-login" style="width:auto; margin:0; padding:12px 25px; height:48px;">Generar ID y Guardar en SQL</button>
+                </form>
+            </section>
+
+            <div class="content-grid" style="display: flex; flex-direction: column; gap: 25px;">
+                
+                <section class="admin-section">
+                    <h2><i class="fas fa-users"></i> Lista de Usuarios Registrados en MySQL</h2>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>ID de Socio</th>
+                                    <th>Nombre del Usuario</th>
+                                    <th>Plan Contratado</th>
+                                    <th>Estado de Pago</th>
+                                    <th>Gestión de Pago</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lista-socios">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="admin-section">
+                    <h2><i class="fas fa-exchange-alt"></i> Control de Accesos y Asistencia</h2>
+                    <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                        <input type="text" id="input-asistencia" placeholder="Escribe el Nombre exacto o el ID asignado (Ej: GYM-171950)..." style="flex:1; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem;">
+                        <button onclick="registrarAsistencia('Entrada')" style="background:var(--neon); color:black; border:none; padding:0 25px; font-weight:bold; border-radius:6px; cursor:pointer; font-size:1rem;">Registrar Entrada</button>
+                        <button onclick="registrarAsistencia('Salida')" style="background:var(--danger); color:white; border:none; padding:0 25px; font-weight:bold; border-radius:6px; cursor:pointer; font-size:1rem;">Registrar Salida</button>
+                    </div>
+                    <div style="overflow-x: auto; max-height: 250px; overflow-y: auto;">
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Socio</th>
+                                    <th>Movimiento</th>
+                                    <th>Hora</th>
+                                    <th>Fecha de Acceso</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-asistencia">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div style="display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 25px;">
+                    
+                    <section class="admin-section">
+                        <h2><i class="fas fa-tint"></i> Venta Directa de Bebidas</h2>
+                        <div class="store-grid" style="display: grid; grid-template-columns: 1fr; gap: 15px;">
+                            <button class="store-item" onclick="registrarVenta('Agua 600ml', 15)" style="width: 100%; flex-direction: row; justify-content: space-around; padding: 15px;">
+                                <i class="fas fa-bottle-water" style="margin:0;"></i>
+                                <div style="text-align:left;">
+                                    <span style="display:block;">Agua 600ml</span>
+                                    <small>$15.00</small>
+                                </div>
+                            </button>
+                            <button class="store-item energy" onclick="registrarVenta('Bebida Energética', 35)" style="width: 100%; flex-direction: row; justify-content: space-around; padding: 15px;">
+                                <i class="fas fa-bolt" style="margin:0;"></i>
+                                <div style="text-align:left;">
+                                    <span style="display:block;">Bebida Energética</span>
+                                    <small>$35.00</small>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="admin-section">
+                        <h2><i class="fas fa-history"></i> Historial de Ventas del Día</h2>
+                        <div style="overflow-x: auto; max-height: 250px; overflow-y: auto;">
+                            <table style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Importe</th>
+                                        <th>Hora</th>
+                                        <th>Fecha de Venta</th>
+                                        <th>Acción</th> <!-- Nueva columna para el botón de eliminar -->
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-ventas">
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
     </div>
 
+    <script>
+        const accentPicker = document.getElementById('color-accent');
+        const bgPicker = document.getElementById('color-bg');
+        const cardPicker = document.getElementById('color-card');
+
+        const savedNeon = localStorage.getItem('gym_color_neon') || '#ccff00';
+        const savedBg = localStorage.getItem('gym_color_bg') || '#0d0e11';
+        const savedCard = localStorage.getItem('gym_color_card') || '#1a1c22';
+
+        document.documentElement.style.setProperty('--neon', savedNeon);
+        document.documentElement.style.setProperty('--bg-dark', savedBg);
+        document.documentElement.style.setProperty('--bg-card', savedCard);
+
+        accentPicker.value = savedNeon;
+        bgPicker.value = savedBg;
+        cardPicker.value = savedCard;
+
+        accentPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--neon', e.target.value);
+            localStorage.setItem('gym_color_neon', e.target.value);
+        });
+        bgPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--bg-dark', e.target.value);
+            localStorage.setItem('gym_color_bg', e.target.value);
+        });
+        cardPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--bg-card', e.target.value);
+            localStorage.setItem('gym_color_card', e.target.value);
+        });
+
+        const preciosPlanes = { "Mensual": 350, "Semestral": 1800, "Anual": 3200 };
+        let socios = [];
+        let asistencias = [];
+        let ventas = [];
+
+        document.addEventListener('DOMContentLoaded', cargarDatosSQL);
+
+        async function cargarDatosSQL() {
+            try {
+                const res = await fetch('api.php?accion=obtener_datos');
+                const data = await res.json();
+                
+                socios = data.socios || [];
+                asistencias = data.asistencias || [];
+                ventas = data.ventas || [];
+
+                document.getElementById('stat-entradas').innerText = asistencias.filter(a => a.tipo === 'Entrada').length;
+                document.getElementById('stat-tienda').innerText = `$${data.totalTienda.toFixed(2)}`;
+                document.getElementById('stat-ingresos').innerText = `$${data.totalCaja.toFixed(2)}`;
+
+                renderSocios();
+                renderAsistencias();
+                renderVentas();
+            } catch (error) {
+                console.error("Error conectando a MySQL:", error);
+            }
+        }
+
+        document.getElementById('form-socio').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('reg-nombre').value.trim();
+            const plan = document.getElementById('reg-plan').value;
+            const estado = document.getElementById('reg-pago').value;
+            const nuevoId = "GYM-" + String(Date.now()).slice(-6); 
+            const costo = estado === "Pagado" ? preciosPlanes[plan] : 0;
+
+            await fetch('api.php?accion=crear_socio', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: nuevoId, nombre, plan, estado, costo })
+            });
+
+            alert(`Socio Guardado en MySQL.\nID Único: ${nuevoId}`);
+            document.getElementById('reg-nombre').value = "";
+            cargarDatosSQL();
+        });
+
+        function renderSocios() {
+            const tbody = document.getElementById('lista-socios');
+            tbody.innerHTML = "";
+
+            if(socios.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-gray);">No hay socios registrados en SQL</td></tr>`;
+                return;
+            }
+
+            socios.forEach((socio) => {
+                const claseEstado = socio.estado === 'Pagado' ? 'text-neon' : 'text-danger';
+                const costoPlan = preciosPlanes[socio.plan || "Mensual"];
+                
+                let accionAdmin = socio.estado === 'Deudor'
+                    ? `<button onclick="MarcarComoPagado('${socio.id}', ${costoPlan}, '${socio.nombre}')" style="background:var(--neon); color:black; font-size:0.75rem; font-weight:bold; padding:6px 10px; border:none; border-radius:4px; cursor:pointer;"><i class="fas fa-money-check-dollar"></i> Cobrar $${costoPlan}</button>`
+                    : `<span style="color:var(--text-gray); font-size:0.85rem;"><i class="fas fa-check-circle" style="color:var(--neon);"></i> Al día</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-family:monospace; color:var(--neon); font-weight:bold;">${socio.id}</td>
+                        <td><strong>${socio.nombre}</strong></td>
+                        <td><span style="background:rgba(255,255,255,0.05); padding:3px 8px; border-radius:4px; font-size:0.85rem;">${socio.plan}</span></td>
+                        <td class="${claseEstado}">${socio.estado.toUpperCase()}</td>
+                        <td>${accionAdmin}</td>
+                        <td>
+                            <button onclick="eliminarSocio('${socio.id}', '${socio.nombre}')" style="background:var(--danger); color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;" title="Eliminar Socio">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function MarcarComoPagado(id, costo, nombre) {
+            if (confirm(`¿Confirmar cobro de $${costo}.00 para ${nombre}?`)) {
+                await fetch('api.php?accion=pagar_socio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, costo })
+                });
+                cargarDatosSQL();
+            }
+        }
+
+        async function eliminarSocio(id, nombre) {
+            if (confirm(`¿Estás completamente seguro de eliminar a ${nombre} (${id}) de la base de datos MySQL?`)) {
+                await fetch('api.php?accion=eliminar_socio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                cargarDatosSQL(); 
+            }
+        }
+
+        async function registrarAsistencia(tipo) {
+            const input = document.getElementById('input-asistencia');
+            const busqueda = input.value.trim().toLowerCase();
+
+            if (!busqueda) return alert("Ingrese el Nombre o el ID del socio.");
+
+            const socio = socios.find(s => s.nombre.toLowerCase() === busqueda || s.id.toLowerCase() === busqueda);
+
+            if (!socio) return alert("⚠️ Error: Socio no encontrado en la base de datos.");
+            if (socio.estado === "Deudor") {
+                alert(`🚨 ACCESO DENEGADO 🚨\n\nEl usuario ${socio.nombre} debe liquidar su plan ${socio.plan} ($${preciosPlanes[socio.plan]}).`);
+                return;
+            }
+
+            const ahora = new Date();
+            const hora = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const fecha = ahora.toLocaleDateString();
+
+            await fetch('api.php?accion=crear_asistencia', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre: socio.nombre, tipo, hora, fecha })
+            });
+
+            input.value = "";
+            cargarDatosSQL();
+        }
+
+        function renderAsistencias() {
+            const tbody = document.getElementById('tabla-asistencia');
+            tbody.innerHTML = "";
+            if(asistencias.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-gray);">No hay accesos registrados en SQL</td></tr>`;
+                return;
+            }
+            asistencias.forEach(a => {
+                tbody.innerHTML += `<tr><td><strong>${a.nombre}</strong></td><td class="${a.tipo==='Entrada'?'text-neon':'text-danger'}">${a.tipo.toUpperCase()}</td><td>${a.hora}</td><td>${a.fecha}</td></tr>`;
+            });
+        }
+
+        async function registrarVenta(producto, precio) {
+            const ahora = new Date();
+            const hora = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const fecha = ahora.toLocaleDateString();
+
+            await fetch('api.php?accion=crear_venta', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ producto, precio, hora, fecha })
+            });
+
+            cargarDatosSQL();
+        }
+
+
+        async function eliminarVenta(id) {
+            if (!id || id === 'undefined') {
+                alert("Error: No se pudo obtener el ID de la venta.");
+                return;
+            }
+
+            if (confirm(`¿Estás seguro de que quieres eliminar esta venta por equivocación?`)) {
+                await fetch('api.php?accion=eliminar_venta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                cargarDatosSQL();
+            }
+        }
+
+        function renderVentas() {
+            const tbody = document.getElementById('tabla-ventas');
+            tbody.innerHTML = "";
+            
+            if (ventas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-gray);">Sin ventas en MySQL el día de hoy</td></tr>`;
+                return;
+            }
+            
+            ventas.forEach(v => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${v.producto}</strong></td>
+                        <td class="text-neon">$${v.precio}.00</td>
+                        <td>${v.hora}</td>
+                        <td>${v.fecha}</td>
+                        <td>
+                            <!-- BOTÓN DE ELIMINAR VENTA (BASURA) -->
+                            <button onclick="eliminarVenta('${v.id}')" style="background:var(--danger); color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;" title="Eliminar Venta">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+
+  
+    <script>
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
+    </script>
 </body>
 </html>

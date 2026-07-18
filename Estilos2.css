@@ -1,6 +1,4 @@
-/* ==========================================================================
-   1. VARIABLES DE COLOR (Configuración Inicial / Sistema Temático)
-   ========================================================================== */
+
 :root {
     --bg-dark: #0d0e11;
     --bg-card: #1a1c22;
@@ -11,13 +9,11 @@
     --fuente-principal: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* ==========================================================================
-   2. ESTILOS GENERALES
-   ========================================================================== */
+
 * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box; /* Previene desbordamientos de elementos en todo el sitio */
+    box-sizing: border-box; 
     font-family: var(--fuente-principal);
 }
 
@@ -28,9 +24,7 @@ body {
     line-height: 1.6;
 }
 
-/* ==========================================================================
-   3. PANTALLA DE INICIO DE SESIÓN (LOGIN CORREGIDO)
-   ========================================================================== */
+
 .login-body {
     display: flex;
     align-items: center;
@@ -44,7 +38,7 @@ body {
     padding: 40px 30px;
     border-radius: 15px;
     width: 100%;
-    max-width: 420px; /* Ancho seguro para evitar desbordes */
+    max-width: 420px; 
     text-align: center;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -96,7 +90,7 @@ body {
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Efecto de enfoque al escribir en los inputs */
+
 .input-group input:focus {
     border-color: var(--neon);
     box-shadow: 0 0 8px rgba(204, 255, 0, 0.2);
@@ -124,7 +118,7 @@ body {
     transform: scale(1.01);
 }
 
-/* Botón Regresar Estilizado */
+
 button.back-link {
     display: inline-block;
     background: transparent;
@@ -146,15 +140,13 @@ button.back-link:hover {
 }
 
 
-/* ==========================================================================
-   4. ESTRUCTURA DEL DASHBOARD (PANEL ADMINISTRATIVO)
-   ========================================================================== */
+
 .dashboard-container {
     display: flex;
     min-height: 100vh;
 }
 
-/* Barra Lateral (Sidebar) */
+
 .sidebar {
     width: 260px;
     background-color: rgba(0, 0, 0, 0.2);
@@ -191,7 +183,7 @@ button.back-link:hover {
     font-weight: 700;
 }
 
-/* Contenido Principal */
+
 .main-content {
     flex-grow: 1;
     padding: 40px;
@@ -227,9 +219,7 @@ button.back-link:hover {
 }
 
 
-/* ==========================================================================
-   5. SECCIONES ADMINISTRATIVAS Y COMPONENTES
-   ========================================================================== */
+
 .admin-section {
     background: var(--bg-card);
     padding: 25px;
@@ -254,7 +244,7 @@ button.back-link:hover {
     color: var(--neon);
 }
 
-/* Panel Personalizador de Colores */
+
 .theme-picker-section {
     border: 1px dashed rgba(204, 255, 0, 0.4);
 }
@@ -283,7 +273,7 @@ button.back-link:hover {
     background: transparent;
 }
 
-/* Bloques de Estadísticas Rápidas (Cards) */
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -318,14 +308,14 @@ button.back-link:hover {
     color: var(--neon);
 }
 
-/* Cuadrícula de Contenido (Tablas / Tienda / Calendario) */
+
 .content-grid {
     display: grid;
     grid-template-columns: 1.8fr 1.2fr;
     gap: 25px;
 }
 
-/* Tablas de Control (Asistencia / Pagos) */
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -349,7 +339,7 @@ td {
 .text-neon { color: var(--neon); font-weight: 600; }
 .text-danger { color: var(--danger); font-weight: 600; }
 
-/* Tienda de Bebidas (Botones de Venta) */
+
 .store-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -439,18 +429,16 @@ td {
 }
 
 
-/* ==========================================================================
-   6. RESPONSIVE DESIGN (Diseño Adaptable a Dispositivos Móviles)
-   ========================================================================== */
+
 @media (max-width: 1024px) {
     .content-grid {
-        grid-template-columns: 1fr; /* Apila el contenido en una columna en tablets */
+        grid-template-columns: 1fr; 
     }
 }
 
 @media (max-width: 768px) {
     .dashboard-container {
-        flex-direction: column; /* Coloca la barra lateral arriba en celulares */
+        flex-direction: column; 
     }
     
     .sidebar {
@@ -484,6 +472,6 @@ td {
     }
     
     .store-grid {
-        grid-template-columns: 1fr; /* Una sola columna para los botones de bebidas en celulares */
+        grid-template-columns: 1fr; 
     }
 }
