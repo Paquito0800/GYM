@@ -1,11 +1,11 @@
 <?php
 header('Content-Type: application/json');
 
-// 1. Configuración de conexión
+
 $host = "localhost";
 $db   = "pacos_gym";
 $user = "root";
-$pass = "";
+$pass = ""; 
 
 $conn = new mysqli($host, $user, $pass, $db);
 
@@ -13,17 +13,16 @@ if ($conn->connect_error) {
     die(json_encode(["status" => "error", "msg" => "Error de conexión: " . $conn->connect_error]));
 }
 
-// 2. Obtener datos de la petición
+
 $accion = $_GET['accion'] ?? '';
 $input = json_decode(file_get_contents("php://input"), true);
 
-// 3. Lógica del backend
+
 switch ($accion) {
     case 'login':
         $usuario = $input['usuario'] ?? '';
         $password = $input['password'] ?? '';
 
-        // Consulta SQL corregida
         $stmt = $conn->prepare("SELECT password_hash FROM administradores WHERE usuario = ?");
         $stmt->bind_param("s", $usuario);
         $stmt->execute();
@@ -37,6 +36,35 @@ switch ($accion) {
             }
         } else {
             echo json_encode(["status" => "error", "msg" => "Usuario no encontrado"]);
+        }
+        break;
+
+    case 'cambiar_password':
+        $usuario = $input['usuario'] ?? '';
+        $password_actual = $input['password_actual'] ?? '';
+        $password_nueva = $input['password_nueva'] ?? '';
+
+        $stmt = $conn->prepare("SELECT id, password_hash FROM administradores WHERE usuario = ?");
+        $stmt->bind_param("s", $usuario);
+        $stmt->execute();
+        $res = $stmt->get_result();
+
+        if ($row = $res->fetch_assoc()) {
+            if (password_verify($password_actual, $row['password_hash'])) {
+                $nuevo_hash = password_hash($password_nueva, PASSWORD_DEFAULT);
+                $stmt_update = $conn->prepare("UPDATE administradores SET password_hash = ? WHERE id = ?");
+                $stmt_update->bind_param("si", $nuevo_hash, $row['id']);
+                
+                if ($stmt_update->execute()) {
+                    echo json_encode(["status" => "ok", "msg" => "Contraseña actualizada con éxito"]);
+                } else {
+                    echo json_encode(["status" => "error", "msg" => "Error interno al guardar en BD"]);
+                }
+            } else {
+                echo json_encode(["status" => "error", "msg" => "La contraseña actual es incorrecta"]);
+            }
+        } else {
+            echo json_encode(["status" => "error", "msg" => "Usuario administrador no encontrado"]);
         }
         break;
 
@@ -81,14 +109,12 @@ switch ($accion) {
         $stmt->execute();
         break;
 
-
     case 'eliminar_venta':
         $stmt = $conn->prepare("DELETE FROM ventas WHERE id=?");
         $stmt->bind_param("i", $input['id']);
         $stmt->execute();
         break;
     
-
     default:
         echo json_encode(["status" => "error", "msg" => "Acción no válida"]);
         break;

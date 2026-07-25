@@ -21,7 +21,6 @@
                 </div>
             </div>
             <button onclick="window.location.href='Sesion.html';" class="btn-Sesion">Acceso Admin</button>
-            
         </nav>
     </header>
 
@@ -106,6 +105,14 @@
             document.documentElement.style.setProperty('--bg-dark', savedBg);
             document.documentElement.style.setProperty('--bg-card', savedCard);
         });
+    </script>
+
+    
+    <script>
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
     </script>
 </body>
 </html>

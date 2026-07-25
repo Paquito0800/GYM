@@ -31,6 +31,17 @@
     </div>
 
     <script>
+        // 🎨 1. CARGAR COLORES DESDE LOCALSTORAGE AL INICIAR
+        const savedNeon = localStorage.getItem('gym_color_neon') || '#ccff00';
+        const savedBg = localStorage.getItem('gym_color_bg') || '#0d0e11';
+        const savedCard = localStorage.getItem('gym_color_card') || '#1a1c22';
+
+        // Aplicar los colores al documento (esto actualizará el CSS al instante)
+        document.documentElement.style.setProperty('--neon', savedNeon);
+        document.documentElement.style.setProperty('--bg-dark', savedBg);
+        document.documentElement.style.setProperty('--bg-card', savedCard);
+
+        // 🔐 2. LÓGICA DE LOGIN (Sin alteraciones, segura y conectada a SQL)
         document.getElementById('loginForm').addEventListener('submit', async function(event) {
             event.preventDefault(); 
 
@@ -38,7 +49,6 @@
             const password = document.getElementById('password').value.trim();
 
             try {
-             
                 const res = await fetch('api.php?accion=login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -48,7 +58,7 @@
                 const data = await res.json();
 
                 if (data.status === "ok") {
-                    
+                 
                     window.location.replace("Administracion.html");
                 } else {
                     alert("Error: " + data.msg);
@@ -56,7 +66,6 @@
                 }
             } catch (error) {
                 console.error("Error en la conexión:", error);
-                
             }
         });
     </script>

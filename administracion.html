@@ -20,7 +20,7 @@
 
         <main class="main-content">
             <header class="top-bar">
-                <h1>Panel de Control Administrativo (Conectado a MySQL)</h1>
+                <h1>Panel de Control Administrativo</h1>
                 <div class="user-info">Administrador <i class="fas fa-user-circle"></i></div>
             </header>
 
@@ -160,7 +160,7 @@
                                         <th>Importe</th>
                                         <th>Hora</th>
                                         <th>Fecha de Venta</th>
-                                        <th>Acción</th> <!-- Nueva columna para el botón de eliminar -->
+                                        <th>Acción</th> 
                                     </tr>
                                 </thead>
                                 <tbody id="tabla-ventas">
@@ -170,6 +170,28 @@
                     </section>
                 </div>
 
+              
+                <section class="admin-section">
+                    <h2><i class="fas fa-key"></i> Cambiar Contraseña de Administrador</h2>
+                    <form id="form-password" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end;">
+                        <div style="flex: 1; min-width: 150px;">
+                            <label style="display:block; margin-bottom:5px; color:var(--text-gray);">Usuario:</label>
+                            <input type="text" id="admin-user" value="admin" required style="width:100%; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem;" readonly>
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <label style="display:block; margin-bottom:5px; color:var(--text-gray);">Contraseña Actual:</label>
+                            <input type="password" id="admin-pass-actual" placeholder="Ingresa la actual" required style="width:100%; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem;">
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <label style="display:block; margin-bottom:5px; color:var(--text-gray);">Nueva Contraseña:</label>
+                            <input type="password" id="admin-pass-nueva" placeholder="Mínimo 6 caracteres" required style="width:100%; padding:12px; background:var(--bg-dark); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:6px; font-size:1rem;">
+                        </div>
+                        <button type="submit" class="btn-login" style="width:auto; margin:0; padding:12px 25px; height:48px; background:var(--neon); color:black; font-weight:bold; border:none; border-radius:6px; cursor:pointer;">
+                            <i class="fas fa-save"></i> Actualizar
+                        </button>
+                    </form>
+                </section>
+                
             </div>
         </main>
     </div>
@@ -361,7 +383,6 @@
             cargarDatosSQL();
         }
 
-
         async function eliminarVenta(id) {
             if (!id || id === 'undefined') {
                 alert("Error: No se pudo obtener el ID de la venta.");
@@ -395,7 +416,6 @@
                         <td>${v.hora}</td>
                         <td>${v.fecha}</td>
                         <td>
-                            <!-- BOTÓN DE ELIMINAR VENTA (BASURA) -->
                             <button onclick="eliminarVenta('${v.id}')" style="background:var(--danger); color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;" title="Eliminar Venta">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
@@ -404,9 +424,46 @@
                 `;
             });
         }
+
+        document.getElementById('form-password').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const usuario = document.getElementById('admin-user').value;
+            const passActual = document.getElementById('admin-pass-actual').value;
+            const passNueva = document.getElementById('admin-pass-nueva').value;
+
+            if(passNueva.length < 6) {
+                alert("⚠️ La nueva contraseña debe tener al menos 6 caracteres.");
+                return;
+            }
+
+            try {
+                const res = await fetch('api.php?accion=cambiar_password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        usuario: usuario, 
+                        password_actual: passActual, 
+                        password_nueva: passNueva 
+                    })
+                });
+                
+                const result = await res.json();
+
+                if(result.status === 'ok') {
+                    alert("✅ ¡Contraseña actualizada correctamente en la base de datos MySQL!");
+                    document.getElementById('admin-pass-actual').value = "";
+                    document.getElementById('admin-pass-nueva').value = "";
+                } else {
+                    alert("❌ Error: " + result.msg);
+                }
+            } catch (error) {
+                console.error("Error cambiando contraseña:", error);
+                alert("Hubo un error de comunicación con el servidor.");
+            }
+        });
     </script>
 
-  
     <script>
         history.pushState(null, null, location.href);
         window.onpopstate = function () {
