@@ -26,22 +26,49 @@
                 <button type="submit" class="btn-login">Entrar al Sistema</button>
             </form>
             
-            <button class="back-link" onclick="window.location.href='Inicio.html';">Regresar</button>
+            <button class="back-link" onclick="window.location.href='index.html';">Regresar</button>
         </div>
     </div>
 
     <script>
-        // 🎨 1. CARGAR COLORES DESDE LOCALSTORAGE AL INICIAR
+        
+        function aplicarColoresLogin(neon, bg, card) {
+            document.documentElement.style.setProperty('--neon', neon);
+            document.documentElement.style.setProperty('--bg-dark', bg);
+            document.documentElement.style.setProperty('--bg-card', card);
+
+            localStorage.setItem('gym_color_neon', neon);
+            localStorage.setItem('gym_color_bg', bg);
+            localStorage.setItem('gym_color_card', card);
+        }
+
         const savedNeon = localStorage.getItem('gym_color_neon') || '#ccff00';
         const savedBg = localStorage.getItem('gym_color_bg') || '#0d0e11';
         const savedCard = localStorage.getItem('gym_color_card') || '#1a1c22';
+        aplicarColoresLogin(savedNeon, savedBg, savedCard);
 
-        // Aplicar los colores al documento (esto actualizará el CSS al instante)
-        document.documentElement.style.setProperty('--neon', savedNeon);
-        document.documentElement.style.setProperty('--bg-dark', savedBg);
-        document.documentElement.style.setProperty('--bg-card', savedCard);
 
-        // 🔐 2. LÓGICA DE LOGIN (Sin alteraciones, segura y conectada a SQL)
+        async function cargarColoresDesdeServidor() {
+            try {
+                const res = await fetch('api.php?accion=obtener_datos');
+                const data = await res.json();
+                
+                if (data.colores) {
+                    aplicarColoresLogin(
+                        data.colores.color_neon || '#ccff00', 
+                        data.colores.color_bg || '#0d0e11', 
+                        data.colores.color_card || '#1a1c22'
+                    );
+                }
+            } catch (error) {
+                console.error("No se pudieron sincronizar los colores del servidor:", error);
+            }
+        }
+
+   
+        document.addEventListener('DOMContentLoaded', cargarColoresDesdeServidor);
+
+        
         document.getElementById('loginForm').addEventListener('submit', async function(event) {
             event.preventDefault(); 
 
@@ -58,7 +85,6 @@
                 const data = await res.json();
 
                 if (data.status === "ok") {
-                 
                     window.location.replace("Administracion.html");
                 } else {
                     alert("Error: " + data.msg);

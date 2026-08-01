@@ -80,7 +80,7 @@
 
             <div class="price-card">
                 <h3>Anualidad</h3>
-                <div class="price">$3,000 <span>/ año</span></div>
+                <div class="price">$3,200 <span>/ año</span></div>
                 <ul class="features">
                     <li><i class="fas fa-check"></i> El mejor precio por mes</li>
                     <li><i class="fas fa-check"></i> Acceso total 365 días</li>
@@ -96,23 +96,51 @@
     </footer>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+     
+        function aplicarColores(neon, bg, card) {
+            document.documentElement.style.setProperty('--neon', neon);
+            document.documentElement.style.setProperty('--bg-dark', bg);
+            document.documentElement.style.setProperty('--bg-card', card);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+         
             const savedNeon = localStorage.getItem('gym_color_neon') || '#ccff00';
             const savedBg = localStorage.getItem('gym_color_bg') || '#0d0e11';
             const savedCard = localStorage.getItem('gym_color_card') || '#1a1c22';
 
-            document.documentElement.style.setProperty('--neon', savedNeon);
-            document.documentElement.style.setProperty('--bg-dark', savedBg);
-            document.documentElement.style.setProperty('--bg-card', savedCard);
-        });
-    </script>
+            aplicarColores(savedNeon, savedBg, savedCard);
 
-    
-    <script>
-        history.pushState(null, null, location.href);
-        window.onpopstate = function () {
-            history.go(1);
-        };
+          
+            try {
+                const res = await fetch('api.php?accion=obtener_datos');
+                
+                if (!res.ok) throw new Error('Error en la respuesta del servidor');
+                
+                const data = await res.json();
+                
+  
+                const coloresObj = data.colores || data; 
+
+                if (coloresObj) {
+                    const neon = coloresObj.color_neon || savedNeon;
+                    const bg = coloresObj.color_bg || savedBg;
+                    const card = coloresObj.color_card || savedCard;
+
+                
+                    aplicarColores(neon, bg, card);
+
+                    localStorage.setItem('gym_color_neon', neon);
+                    localStorage.setItem('gym_color_bg', bg);
+                    localStorage.setItem('gym_color_card', card);
+                }
+            } catch (error) {
+                console.error("No se pudieron sincronizar los colores desde la BD (usando caché local):", error);
+            }
+        });
+
+      
+       
     </script>
 </body>
 </html>
